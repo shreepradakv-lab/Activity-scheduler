@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity Scheduler — Greedy Algorithm</title>
+  <meta name="description" content="Interactive visualiser for the Greedy Activity Selection algorithm. Add tasks, run the algorithm, and see selected vs skipped activities with a step-by-step trace." />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════ -->
+  <header class="site-header">
+    <h1>Activity Scheduler &mdash; <span>Greedy Algorithm</span></h1>
+    <p>Add activities, run the greedy selection algorithm, and explore the results.</p>
+  </header>
+
+  <main class="app-wrapper">
+
+    <!-- ═══════════════════════════════════════════════
+         INPUT SECTION
+         ═══════════════════════════════════════════════ -->
+    <section class="card" aria-labelledby="input-section-label">
+      <p id="input-section-label" class="section-label">Add Activity</p>
+
+      <div class="input-grid">
+        <!-- Activity Name -->
+        <div class="field">
+          <label for="input-name">Activity Name</label>
+          <input
+            type="text"
+            id="input-name"
+            placeholder="e.g. Morning Standup"
+            autocomplete="off"
+            maxlength="60"
+          />
+        </div>
+
+        <!-- Start Time -->
+        <div class="field">
+          <label for="input-start">Start Time (hour)</label>
+          <input
+            type="number"
+            id="input-start"
+            placeholder="e.g. 9"
+            min="0"
+            max="23"
+            step="0.5"
+          />
+        </div>
+
+        <!-- End Time -->
+        <div class="field">
+          <label for="input-end">End Time (hour)</label>
+          <input
+            type="number"
+            id="input-end"
+            placeholder="e.g. 11"
+            min="0"
+            max="24"
+            step="0.5"
+          />
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="btn-row">
+        <button id="btn-add"    class="btn btn-primary">＋ Add Activity</button>
+        <button id="btn-run"    class="btn btn-success">▶ Run Algorithm</button>
+        <button id="btn-sample" class="btn btn-outline">⟳ Load Sample Data</button>
+        <button id="btn-clear"  class="btn btn-danger">✕ Clear All</button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         METRICS / SUMMARY BAR
+         ═══════════════════════════════════════════════ -->
+    <div class="metrics-bar" role="region" aria-label="Summary metrics">
+      <div class="metric-chip chip-total">
+        Total Activities: <strong id="metric-total">0</strong>
+      </div>
+      <div class="metric-chip chip-selected">
+        Selected: <strong id="metric-selected">0</strong>
+      </div>
+      <div class="metric-chip chip-skipped">
+        Skipped: <strong id="metric-skipped">0</strong>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         ACTIVITY TABLE
+         ═══════════════════════════════════════════════ -->
+    <section class="card" aria-labelledby="table-section-label">
+      <p id="table-section-label" class="section-label">Activities</p>
+
+      <div class="table-wrapper">
+        <table id="activity-table" aria-label="Activity list">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Duration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated by ui.js → renderTable() -->
+            <tr>
+              <td colspan="6" class="table-empty">Loading…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         TIMELINE VISUALISATION
+         ═══════════════════════════════════════════════ -->
+    <section class="card" aria-labelledby="timeline-section-label">
+      <p id="timeline-section-label" class="section-label">Timeline Visualisation</p>
+
+      <!-- SVG injected here by ui.js → renderTimeline() -->
+      <div id="timeline-container" aria-live="polite">
+        <p class="steps-empty">Run the algorithm to see the timeline.</p>
+      </div>
+
+      <div class="timeline-legend" id="timeline-legend" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         STEP-BY-STEP TRACE
+         ═══════════════════════════════════════════════ -->
+    <section class="card" aria-labelledby="steps-section-label">
+      <p id="steps-section-label" class="section-label">Step-by-Step Trace</p>
+
+      <!-- Step items injected by ui.js → renderSteps() -->
+      <div id="steps-output" role="log" aria-live="polite" aria-label="Algorithm steps">
+        <p class="steps-empty">Click "Run Algorithm" to see the trace.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         COMPLEXITY ANALYSIS  (static)
+         ═══════════════════════════════════════════════ -->
+    <section class="card" aria-labelledby="complexity-section-label">
+      <p id="complexity-section-label" class="section-label">Complexity Analysis</p>
+
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <h4>Time Complexity</h4>
+          <div class="complexity-value">O(n log n)</div>
+          <p>Dominated by sorting activities by end time.</p>
+        </div>
+
+        <div class="complexity-card">
+          <h4>Greedy Scan</h4>
+          <div class="complexity-value">O(n)</div>
+          <p>Single pass through the sorted list.</p>
+        </div>
+
+        <div class="complexity-card">
+          <h4>Space Complexity</h4>
+          <div class="complexity-value">O(n)</div>
+          <p>Auxiliary space for the sorted copy and output arrays.</p>
+        </div>
+
+        <div class="complexity-card">
+          <h4>Optimal?</h4>
+          <div class="complexity-value">Yes</div>
+          <p>Proven optimal — maximises the number of non-overlapping activities.</p>
+        </div>
+      </div>
+
+      <p class="complexity-note">
+        <strong>Greedy Choice Property:</strong> Selecting the activity with the earliest
+        finish time first leaves the maximum remaining time for future activities.
+        <strong>Optimal Substructure:</strong> The optimal solution to the whole problem
+        contains optimal solutions to each sub-problem, making the greedy approach provably
+        correct (Cormen et al., CLRS §16.1).
+      </p>
+    </section>
+
+  </main><!-- /.app-wrapper -->
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS  (order matters: data → algorithm → ui)
+       ═══════════════════════════════════════════════ -->
+  <script src="data.js"></script>
+  <script src="algorithm.js"></script>
+  <script src="ui.js"></script>
+
+</body>
+</html>
